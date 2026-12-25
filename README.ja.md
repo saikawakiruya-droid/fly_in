@@ -85,11 +85,12 @@ summary: 5 turns, 5 drones, 4.20 turns per drone on average, 3.40 moves per turn
 ### Requirements
 
 - Python 3.10 以上(下記の確認は Python 3.14 で行った)。
+- Makefile 用に `uv`。`make install` が `.venv` の中にインストールするので、事前に入れておく必要はない。
 - `--matplotlib-window` 用にだけ `matplotlib`(3.8 以上)。Linux ではウィンドウに Tk(例: `python3-tk` パッケージ)とディスプレイも必要。
 - `make lint` / `make lint-strict` 用に `flake8` と `mypy`。
 - `make test`(`tests/` の単体テスト)用に `pytest`。
 
-すべて `requirements.txt` に書かれています。`--matplotlib-window` なしなら、プログラム本体は標準ライブラリだけで動きます。Makefile は
+Python のパッケージは `requirements.txt` に書かれています。`--matplotlib-window` なしなら、プログラム本体は標準ライブラリだけで動きます。Makefile は
 Linux 向けです(`.venv/bin/python` を使う)。
 
 課題と一緒に配布されるマップ(`maps.tar.gz`)は提出用のリポジトリには含まれていません。課題のページから
@@ -100,14 +101,14 @@ Linux 向けです(`.venv/bin/python` を使う)。
 
 | ルール | 内容 |
 | --- | --- |
-| `make install` | `.venv` を作り(無い場合、または pip が使えない場合)、`requirements.txt` をインストールする。 |
+| `make install` | `.venv` を作り(無い場合、または pip が使えない場合)、その中に `uv` を入れ、`uv` で `requirements.txt` をインストールする。 |
 | `make run` | `maps/subject_example.txt` を実行する。マップは `MAP=` で指定する。例: `make run MAP=path/to/map.txt`。 |
 | `make debug` | 同じ実行を `pdb` の下で行う。 |
 | `make lint` | `flake8 .` と、課題指定のフラグ付きの `mypy .`(`--warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs`)。 |
 | `make lint-strict` | `flake8 .` と `mypy . --strict`。 |
 | `make test` | `tests/` の単体テストを実行する(`pytest tests -q`)。 |
 | `make clean` | `__pycache__`、`.mypy_cache`、`.pytest_cache` と `*.pyc` / `*.pyo` を消す(`.venv` の外)。 |
-| `make fclean` | `clean` の後、`.venv` も消す。 |
+| `make fclean` | `clean` の後、`.venv` も(中の `uv` ごと)消す。 |
 
 `run`、`debug`、`lint`、`lint-strict`、`test` は、`.venv` がまだインストールされていないか `requirements.txt` が
 変わったときに、先に `make install` を実行します。

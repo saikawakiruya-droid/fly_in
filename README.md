@@ -100,12 +100,14 @@ So `python3 fly_in.py map.txt 2>/dev/null` prints exactly the required output.
 ### Requirements
 
 - Python 3.10 or later (the checks below were run with Python 3.14).
+- `uv` for the Makefile. `make install` installs it inside `.venv`, so it does
+  not have to be installed beforehand.
 - `matplotlib` (>= 3.8) for `--matplotlib-window` only. On Linux the
   window also needs Tk (e.g. the `python3-tk` package) and a display.
 - `flake8` and `mypy` for `make lint` / `make lint-strict`.
 - `pytest` for `make test` (the unit tests in `tests/`).
 
-All of them are listed in `requirements.txt`; without `--matplotlib-window` the
+The Python packages are listed in `requirements.txt`; without `--matplotlib-window` the
 program needs only the standard library. The Makefile is written for Linux (it uses
 `.venv/bin/python`).
 
@@ -118,14 +120,14 @@ example of the subject) is included.
 
 | Rule | What it does |
 | --- | --- |
-| `make install` | Creates `.venv` (if it is absent or has no working pip) and installs `requirements.txt` into it. |
+| `make install` | Creates `.venv` (if it is absent or has no working pip), installs `uv` into it, and installs `requirements.txt` with `uv`. |
 | `make run` | Runs `maps/subject_example.txt`. Override the map with `MAP=`, e.g. `make run MAP=path/to/map.txt`. |
 | `make debug` | The same run under `pdb`. |
 | `make lint` | `flake8 .` and `mypy .` with the flags the subject requires (`--warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs`). |
 | `make lint-strict` | `flake8 .` and `mypy . --strict`. |
 | `make test` | Runs the unit tests in `tests/` (`pytest tests -q`). |
 | `make clean` | Removes `__pycache__`, `.mypy_cache`, `.pytest_cache` and `*.pyc` / `*.pyo` files (outside `.venv`). |
-| `make fclean` | `clean`, then removes `.venv`. |
+| `make fclean` | `clean`, then removes `.venv` (including `uv`). |
 
 `run`, `debug`, `lint`, `lint-strict` and `test` run `make install` first when
 `.venv` has not been installed yet or `requirements.txt` changed.

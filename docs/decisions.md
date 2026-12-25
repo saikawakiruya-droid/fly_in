@@ -1737,3 +1737,17 @@ sequenceDiagram
 - 検討した代替案: 1機ずつ (ゾーン, ターン) の予約を避けて経路を探す(prioritized planning)。衝突した道を分岐元まで消す
   (衝突は時刻で決まるので、使える道まで捨てる)。ボトルネックからの単純な逆たどり(合流点で容量を分け合えない)。
   保持マップの接続に向きを付ける(ユーザーの判断で不要)。遠回りをゴールに近づく一手だけにして履歴をなくす(ユーザーは履歴を選んだ)
+
+## 2026-12-26: `make install` で uv を `.venv` の中に入れ、uv でパッケージを入れる
+
+- 決定内容(ユーザーの判断):
+  1. `make install` は `python3 -m venv .venv` → `.venv/bin/python -m pip install uv` →
+     `.venv/bin/uv pip install -r requirements.txt` の順に進む。pip は uv を入れるためだけに使う。
+  2. `make fclean` が `.venv` ごと uv を消す。`make clean` は今までどおりキャッシュだけを消す。
+  3. `.venv` を作り直す条件(pip が動かないとき。`docs/bugs.md` 2026-10-19)と `PYTHON_SYS`、`requirements.txt` は変えない。
+  2026-10-18「Makefile / requirements.txt / setup.cfg」の `install` の部分を改める。README 両版も合わせて直した。
+- 理由: uv の導入から `make` だけで済ませ、消すときも `make` で uv まで残さず消せるようにするため。`.venv` の中に置けば、
+  リポジトリの外(`~/.local/bin`)を変えずに済む。
+- 検討した代替案: 公式インストーラ(`curl`)で `~/.local/bin` に入れる(一度作ったが、`make` で消すとユーザーが別の用途で使う uv まで
+  消すことになるので見送った)。`make clean` でも `.venv` を消す(`fclean` と同じになり、毎回入れ直しになる)。
+- 残ること: uv のダウンロードのキャッシュ(通常は `~/.cache/uv`)は `make fclean` でも消えない。
