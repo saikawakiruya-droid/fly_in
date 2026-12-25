@@ -264,3 +264,12 @@
 - 対応状況: 対応済み(`fix/require_pygame_ce`)。`graphical_view.py` で import の直後に `pygame.IS_CE` を確かめ、pygame-ce でなければ
   `ModuleNotFoundError(name="pygame")` を出す。アプリはこれを pygame が無いときと同じ `VisualizationError`(make install の案内)にする。
   テスト AA16 を追加。README 両版の説明も更新(main の README は未反映)。
+
+## 2026-12-26: `maps/subject_example.txt` がコミットされておらず、新しい clone で `make run` と `make test` が失敗する
+
+- 箇所: `Makefile` の `MAP ?= maps/subject_example.txt`、`tests/test_fly_in.py` の `test_script_success`(AE01)。
+- 症状: `make run` が `error: cannot read map file 'maps/subject_example.txt': No such file or directory` で終わる。
+  `make test` は 1 件失敗、548 件成功。
+- 原因: 2026-10-18 の決定で提出物に含めるとしたファイルが、main にも develop にも一度もコミットされていなかった。
+- 対応状況: 対応済み(`feature/uv-install`)。README 両版と `tests/conftest.py` に載っている同じ全文から作り、main と develop の
+  両方に追加した。テスト 549 件成功。
