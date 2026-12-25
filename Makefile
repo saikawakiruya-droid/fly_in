@@ -1,18 +1,20 @@
 # Fly-in: common tasks (subject chapter III.2).
 #
-#   make install        create .venv (if absent) and install requirements.txt
+#   make install        create .venv (if absent), install uv into it, and
+#                       install requirements.txt with uv
 #   make run            run the default map; override with MAP=...
 #   make debug          the same, under pdb
 #   make clean          remove caches (__pycache__, .mypy_cache, ...)
 #   make lint           flake8 + mypy with the flags the subject requires
 #   make lint-strict    flake8 + mypy --strict
-#   make fclean         clean, and remove .venv as well
+#   make fclean         clean, and remove .venv (uv included) as well
 
 VENV := .venv
 MAP ?= maps/subject_example.txt
 
 PYTHON_SYS ?= python3
 PYTHON := $(VENV)/bin/python
+UV := $(VENV)/bin/uv
 STAMP := $(VENV)/.installed
 MYPY_FLAGS := --warn-return-any --warn-unused-ignores \
     --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
@@ -21,11 +23,13 @@ CACHES := __pycache__ .mypy_cache .pytest_cache
 .PHONY: install run debug clean fclean lint lint-strict
 
 # Recreate .venv unless its pip works: a failed earlier attempt can leave
-# a .venv directory with no usable pip behind.
+# a .venv directory with no usable pip behind. pip only installs uv, and uv
+# lives inside .venv, so removing .venv removes it too.
 install:
 	$(PYTHON) -m pip --version >/dev/null 2>&1 || \
 		$(PYTHON_SYS) -m venv --clear $(VENV)
-	$(PYTHON) -m pip install -r requirements.txt
+	$(PYTHON) -m pip install uv
+	$(UV) pip install --python $(PYTHON) -r requirements.txt
 	@touch $(STAMP)
 
 # Targets that use the virtual environment install it first if needed.
